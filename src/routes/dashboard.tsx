@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, CreditCard, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNoti } from "@/lib/noti/store";
@@ -40,6 +40,11 @@ function DashboardLayout() {
               <p className="text-sm font-medium truncate">{user.name}</p>
               <p className="text-xs text-muted-foreground truncate">{user.email}</p>
             </div>
+            {(user.role === "teacher" || user.role === "admin") && (
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/dashboard/billing"><CreditCard className="w-4 h-4" aria-hidden /> Billing</Link>
+              </Button>
+            )}
             <Badge variant="secondary">{roleLabel[user.role]}</Badge>
             <Button variant="ghost" size="sm" onClick={() => { signOut(); navigate({ to: "/login", replace: true }); }}>
               <LogOut className="w-4 h-4" aria-hidden /> <span className="hidden sm:inline">Sign out</span>

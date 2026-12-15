@@ -33,3 +33,5 @@ use the editor.
 - Domain logic lives in src/lib/noti (types, Zod validation, service rules, auth); UI only calls service functions through useNoti().run — keeps rules testable and the storage layer swappable.
 - Every service function takes the acting user and enforces role/relationship access itself, mirroring future RLS policies — tests in src/test/security.test.ts must keep passing.
 - Data is browser-only (localStorage) until a server database is chosen; no platform-specific SDKs or branding in code or UI so the project can be hosted independently.
+- Payments call Paystack's REST API directly from server code (src/lib/paystack.server.ts) using the PAYSTACK_SECRET_KEY env var, never a hosted connector or gateway — the app must keep taking payments on any host.
+- Prices and plan limits live only in src/lib/noti/plans.ts; the server computes plan amounts from it and billing.ts unlocks nothing until the provider's verified amount matches — the browser is never trusted for a price.

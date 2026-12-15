@@ -15,7 +15,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
+import { Route as DashboardBillingRouteImport } from './routes/dashboard.billing'
 import { Route as DashboardParentRouteImport } from './routes/dashboard.parent'
+import { Route as DashboardPayRouteImport } from './routes/dashboard.pay'
 import { Route as DashboardStudentRouteImport } from './routes/dashboard.student'
 import { Route as DashboardTeacherRouteImport } from './routes/dashboard.teacher'
 
@@ -49,9 +51,19 @@ const DashboardAdminRoute = DashboardAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardBillingRoute = DashboardBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardParentRoute = DashboardParentRouteImport.update({
   id: '/parent',
   path: '/parent',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPayRoute = DashboardPayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardStudentRoute = DashboardStudentRouteImport.update({
@@ -71,7 +83,9 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/parent': typeof DashboardParentRoute
+  '/dashboard/pay': typeof DashboardPayRoute
   '/dashboard/student': typeof DashboardStudentRoute
   '/dashboard/teacher': typeof DashboardTeacherRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -81,7 +95,9 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/parent': typeof DashboardParentRoute
+  '/dashboard/pay': typeof DashboardPayRoute
   '/dashboard/student': typeof DashboardStudentRoute
   '/dashboard/teacher': typeof DashboardTeacherRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -93,7 +109,9 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/billing': typeof DashboardBillingRoute
   '/dashboard/parent': typeof DashboardParentRoute
+  '/dashboard/pay': typeof DashboardPayRoute
   '/dashboard/student': typeof DashboardStudentRoute
   '/dashboard/teacher': typeof DashboardTeacherRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -106,7 +124,9 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/admin'
+    | '/dashboard/billing'
     | '/dashboard/parent'
+    | '/dashboard/pay'
     | '/dashboard/student'
     | '/dashboard/teacher'
     | '/dashboard/'
@@ -116,7 +136,9 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/admin'
+    | '/dashboard/billing'
     | '/dashboard/parent'
+    | '/dashboard/pay'
     | '/dashboard/student'
     | '/dashboard/teacher'
     | '/dashboard'
@@ -127,7 +149,9 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/dashboard/admin'
+    | '/dashboard/billing'
     | '/dashboard/parent'
+    | '/dashboard/pay'
     | '/dashboard/student'
     | '/dashboard/teacher'
     | '/dashboard/'
@@ -184,11 +208,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAdminRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/billing': {
+      id: '/dashboard/billing'
+      path: '/billing'
+      fullPath: '/dashboard/billing'
+      preLoaderRoute: typeof DashboardBillingRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/parent': {
       id: '/dashboard/parent'
       path: '/parent'
       fullPath: '/dashboard/parent'
       preLoaderRoute: typeof DashboardParentRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/pay': {
+      id: '/dashboard/pay'
+      path: '/pay'
+      fullPath: '/dashboard/pay'
+      preLoaderRoute: typeof DashboardPayRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/student': {
@@ -210,7 +248,9 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteChildren {
   DashboardAdminRoute: typeof DashboardAdminRoute
+  DashboardBillingRoute: typeof DashboardBillingRoute
   DashboardParentRoute: typeof DashboardParentRoute
+  DashboardPayRoute: typeof DashboardPayRoute
   DashboardStudentRoute: typeof DashboardStudentRoute
   DashboardTeacherRoute: typeof DashboardTeacherRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -218,7 +258,9 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAdminRoute: DashboardAdminRoute,
+  DashboardBillingRoute: DashboardBillingRoute,
   DashboardParentRoute: DashboardParentRoute,
+  DashboardPayRoute: DashboardPayRoute,
   DashboardStudentRoute: DashboardStudentRoute,
   DashboardTeacherRoute: DashboardTeacherRoute,
   DashboardIndexRoute: DashboardIndexRoute,

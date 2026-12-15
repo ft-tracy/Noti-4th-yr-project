@@ -12,6 +12,7 @@ import {
   repertoireSchema,
   slotSchema,
 } from "./validation";
+import { activePlan, schoolUsage } from "./plans";
 
 export class NotiError extends Error {
   constructor(
@@ -188,6 +189,8 @@ function randomCode(): string {
 }
 export function issueLinkCode(db: Db, actor: User, studentId: string, now = Date.now()): { db: Db; code: string } {
   requireTeacherOf(db, actor, studentId);
+  if (!activePlan(db, actor.schoolId, now).parentLinking)
+    throw new NotiError("Parent linking is part of the Tutor and School plans. Upgrade in Billing.", "forbidden");
   let code = randomCode();
   while (db.linkCodes.some((c) => c.code === code)) code = randomCode();
   const next = { ...db, linkCodes: [...db.linkCodes, { code, studentId, issuedBy: actor.id, expiresAt: now + LINK_CODE_TTL_MS }] };
@@ -227,6 +230,8 @@ export function createSlot(db: Db, actor: User, input: unknown, now = Date.now()
   const cls = db.classes.find((c) => c.id === data.classId);
   if (!cls || cls.teacherId !== actor.id) deny("You can only add slots to your own classes");
   if (data.start <= now) throw new NotiError("Slots must be in the future", "invalid");
+  if (!activePlan(db, actor.schoolId, now).scheduling)
+    throw new NotiError("Scheduling is part of the Tutor and School plans. Upgrade in Billing.", "forbidden");
   const end = data.start + data.durationMin * 60000;
   const clash = db.slots.some(
     (s) => s.teacherId === actor.id && data.start < s.start + s.durationMin * 60000 && s.start < end,
@@ -296,7 +301,7 @@ export function schoolReport(db: Db, actor: User) {
     attendanceRate: att.length ? Math.round((att.filter((a) => a.status === "present").length / att.length) * 100) : 0,
   };
 }
-export function enrolStudent(db: Db, actor: User, classId: string, studentEmail: string): Db {
+export function enrolStudent(db: Db, actor: User, classId: string, studentEmail: string, now = Date.now()): Db {
   requireRole(actor, "teacher", "admin");
   const cls = db.classes.find((c) => c.id === classId) ?? deny();
   if (actor.role === "teacher" && cls.teacherId !== actor.id) deny();
@@ -305,6 +310,11 @@ export function enrolStudent(db: Db, actor: User, classId: string, studentEmail:
   if (!student) throw new NotiError("No student account uses that email", "not_found");
   if (db.enrolments.some((e) => e.classId === classId && e.studentId === student.id))
     throw new NotiError("Already enrolled", "conflict");
+  // Plan limit counts each learner once, however many classes they attend.
+  const plan = activePlan(db, cls.schoolId, now);
+  const usage = schoolUsage(db, cls.schoolId);
+  if (!usage.studentIds.has(student.id) && usage.students >= plan.maxStudents)
+    throw new NotiError(`The ${plan.name} plan allows up to ${plan.maxStudents} students. Upgrade in Billing to add more.`, "forbidden");
   return { ...db, enrolments: [...db.enrolments, { classId, studentId: student.id }] };
 }
 export function createClass(db: Db, actor: User, name: string, instrument: string, termFeeKes: number): Db {

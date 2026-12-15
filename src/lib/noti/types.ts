@@ -110,8 +110,53 @@ export interface AuditEvent {
   targetId: string;
 }
 
+export type PlanTier = "starter" | "tutor" | "school";
+export type PaidTier = Exclude<PlanTier, "starter">;
+export type BillingCycle = "monthly" | "termly";
+
+/** The plan a school (or independent tutor) has paid for. No row, or an expired row, means Starter. */
+export interface Subscription {
+  schoolId: string;
+  tier: PaidTier;
+  cycle: BillingCycle;
+  startedAt: number;
+  expiresAt: number;
+}
+
+export interface TuitionInvoice {
+  id: string;
+  schoolId: string;
+  classId: string;
+  studentId: string;
+  issuedBy: string;
+  description: string;
+  amountKes: number;
+  dueDate: string;
+  status: "unpaid" | "paid" | "cancelled";
+  createdAt: number;
+  paidAt?: number | undefined;
+  paidMethod?: "online" | "manual" | undefined;
+  paymentId?: string | undefined;
+}
+
+export interface Payment {
+  id: string;
+  reference: string;
+  schoolId: string;
+  payerId: string;
+  kind: "subscription" | "tuition";
+  amountKes: number;
+  status: "pending" | "paid" | "failed";
+  createdAt: number;
+  paidAt?: number | undefined;
+  channel?: string | undefined;
+  tier?: PaidTier | undefined;
+  cycle?: BillingCycle | undefined;
+  invoiceId?: string | undefined;
+}
+
 export interface Db {
-  version: 1;
+  version: 2;
   schools: School[];
   users: User[];
   classes: ClassGroup[];
@@ -125,6 +170,9 @@ export interface Db {
   slots: LessonSlot[];
   attendance: Attendance[];
   repertoire: RepertoireItem[];
+  subscriptions: Subscription[];
+  invoices: TuitionInvoice[];
+  payments: Payment[];
   audit: AuditEvent[];
   failedAttempts: { key: string; at: number }[];
 }

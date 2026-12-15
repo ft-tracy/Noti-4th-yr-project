@@ -27,7 +27,7 @@ export async function makeSeed(now = Date.now()): Promise<Db> {
   };
   const iso = (offset: number) => new Date(now + offset * DAY).toISOString().slice(0, 10);
   return {
-    version: 1,
+    version: 2,
     schools: [school],
     users,
     classes: [
@@ -81,6 +81,15 @@ export async function makeSeed(now = Date.now()): Promise<Db> {
       { id: "r2", studentId: "u-s1", title: "Für Elise (A section)", composer: "Beethoven", grade: "Grade 3", status: "learning" },
       { id: "r3", studentId: "u-s1", title: "Ode to Joy", composer: "Beethoven", grade: "Grade 1", status: "mastered" },
       { id: "r4", studentId: "u-s2", title: "Twinkle Twinkle", composer: "Traditional", grade: "Initial", status: "polishing" },
+    ],
+    subscriptions: [{ schoolId: school.id, tier: "school", cycle: "termly", startedAt: now - 30 * DAY, expiresAt: now + 60 * DAY }],
+    invoices: [
+      { id: "inv1", schoolId: school.id, classId: "c-piano", studentId: "u-s1", issuedBy: "u-t1", description: "Term 1 piano tuition", amountKes: 18000, dueDate: iso(10), status: "unpaid", createdAt: now - 3 * DAY },
+      { id: "inv2", schoolId: school.id, classId: "c-violin", studentId: "u-s2", issuedBy: "u-t2", description: "Term 1 violin tuition", amountKes: 15000, dueDate: iso(-5), status: "paid", createdAt: now - 12 * DAY, paidAt: now - 6 * DAY, paidMethod: "online", paymentId: "pay-2" },
+    ],
+    payments: [
+      { id: "pay-1", reference: "noti-demo-0001", schoolId: school.id, payerId: "u-admin", kind: "subscription", tier: "school", cycle: "termly", amountKes: 11500, status: "paid", createdAt: now - 30 * DAY, paidAt: now - 30 * DAY, channel: "mobile_money" },
+      { id: "pay-2", reference: "noti-demo-0002", schoolId: school.id, payerId: "u-p1", kind: "tuition", invoiceId: "inv2", amountKes: 15000, status: "paid", createdAt: now - 6 * DAY, paidAt: now - 6 * DAY, channel: "mobile_money" },
     ],
     audit: [],
     failedAttempts: [],

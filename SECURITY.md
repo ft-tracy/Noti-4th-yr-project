@@ -36,6 +36,6 @@ a server. **Do not add real learners until step 1 of the checklist is done.**
    validated server function and each visibility rule to an RLS policy; rerun the tests.
 2. Turn on email confirmation and password reset.
 3. Delete demo accounts (`*@noti.test`).
-4. Keep M-Pesa (Daraja) keys only as server environment variables.
+4. Keep the Paystack secret key only as a server environment variable (`PAYSTACK_SECRET_KEY`).
 5. Collect consent from the school and parents (Kenya Data Protection Act, 2019).
 6. Enable backups and test one restore.

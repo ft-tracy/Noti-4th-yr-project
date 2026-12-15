@@ -83,3 +83,13 @@ export const kenyanPhoneSchema = z
   .string()
   .trim()
   .regex(/^(?:\+?254|0)(7|1)\d{8}$/, "Use a Kenyan number like 0712345678");
+
+export const invoiceSchema = z.object({
+  classId: z.string().min(1),
+  studentId: z.string().min(1),
+  description: safeText(120),
+  amountKes: z.number().int("Use whole shillings").min(1, "Enter an amount").max(1_000_000, "Amount is too large"),
+  dueDate: isoDate,
+});
+
+export const planChoiceSchema = z.object({ tier: z.enum(["tutor", "school"]), cycle: z.enum(["monthly", "termly"]) });

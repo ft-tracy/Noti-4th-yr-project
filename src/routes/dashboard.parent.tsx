@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { format } from "date-fns";
 import { Link2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { useCheckout } from "@/components/app/checkout";
+import { invoicesFor, startTuitionPayment } from "@/lib/noti/billing";
+import { formatKes } from "@/lib/noti/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,6 +61,38 @@ function LinkChildDialog() {
   );
 }
 
+function FeesSection({ childId }: { childId: string }) {
+  const { db, user } = useNoti();
+  const { busy, checkout } = useCheckout();
+  if (!db || !user) return null;
+  const invoices = invoicesFor(db, user).filter((i) => i.studentId === childId);
+  return (
+    <Section title="School fees">
+      {invoices.length === 0 ? <Empty>No fees have been billed yet.</Empty> : (
+        <ul className="space-y-2">
+          {invoices.map((inv) => {
+            const receipt = db.payments.find((p) => p.id === inv.paymentId);
+            return (
+              <li key={inv.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border p-3">
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{inv.description}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatKes(inv.amountKes)} · {inv.status === "paid" && inv.paidAt ? `Paid ${format(inv.paidAt, "d MMM yyyy")}` : `Due ${format(new Date(inv.dueDate), "d MMM yyyy")}`}
+                  </p>
+                  {receipt && <p className="text-xs text-muted-foreground font-mono truncate">Receipt {receipt.reference}</p>}
+                </div>
+                {inv.status === "paid" ? <Badge>Paid</Badge> : (
+                  <Button size="sm" disabled={busy} onClick={() => checkout((d, u) => startTuitionPayment(d, u, inv.id))}>Pay now</Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
 function ParentDashboard() {
   const { db, user } = useNoti();
   const [selected, setSelected] = useState<string | null>(null);
@@ -87,6 +124,7 @@ function ParentDashboard() {
             <Section title="Homework"><HomeworkList items={db.homework.filter((h) => h.studentId === child.id)} /></Section>
             <Section title="Term goals"><GoalList goals={db.goals.filter((g) => g.studentId === child.id)} /></Section>
           </div>
+          <FeesSection childId={child.id} />
           <Section title="Growth tree"><RepertoireTree items={db.repertoire.filter((r) => r.studentId === child.id)} /></Section>
           <Section title="Lesson notes">
             <div className="space-y-3">

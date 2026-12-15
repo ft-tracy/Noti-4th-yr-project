@@ -2,6 +2,7 @@
 import type { Db, User } from "./types";
 import { signInSchema, signUpSchema, teacherInviteSchema } from "./validation";
 import { NotiError, isLockedOut, recordFailure } from "./service";
+import { activePlan, schoolUsage } from "./plans";
 
 const toHex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -60,6 +61,9 @@ export async function addTeacher(db: Db, actor: User, input: unknown): Promise<D
   if (actor.role !== "admin") throw new NotiError("Only school owners can add teachers", "forbidden");
   const r = teacherInviteSchema.safeParse(input);
   if (!r.success) throw new NotiError(firstIssue(r));
+  const plan = activePlan(db, actor.schoolId, Date.now());
+  if (schoolUsage(db, actor.schoolId).tutors >= plan.maxTutors)
+    throw new NotiError(`The ${plan.name} plan allows ${plan.maxTutors === 1 ? "1 tutor" : `up to ${plan.maxTutors} tutors`}. Upgrade in Billing to add more.`, "forbidden");
   const user = await makeUser(db, r.data, "teacher", actor.schoolId);
   return { ...db, users: [...db.users, user] };
 }

@@ -112,7 +112,7 @@ const checklist = [
   "Demo accounts and invented data deleted",
   "Site served only over HTTPS on the final domain",
   "Email confirmation and password reset turned on",
-  "M-Pesa keys stored as server secrets, never in the code",
+  "Paystack secret key stored as a server secret, never in the code",
   "Consent collected from the school and each parent (Data Protection Act, 2019)",
   "Automated tests pass (npm test) and the security check below is all green",
   "Backups enabled and a restore tested once",

@@ -8,7 +8,7 @@ import { makeSeed } from "./seed";
 import { NotiError } from "./service";
 import * as auth from "./auth";
 
-const DB_KEY = "noti.db.v1";
+const DB_KEY = "noti.db.v2";
 const SESSION_KEY = "noti.session.v1";
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
@@ -47,7 +47,7 @@ export function NotiProvider({ children }: { children: ReactNode }) {
         const raw = localStorage.getItem(DB_KEY);
         if (raw) loaded = JSON.parse(raw) as Db;
       } catch { loaded = null; }
-      if (!loaded || loaded.version !== 1) loaded = await makeSeed();
+      if (!loaded || loaded.version !== 2) loaded = await makeSeed();
       if (cancelled) return;
       commit(loaded);
       try {
